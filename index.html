@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fibonacci Recursivo - Visualização Didática</title>
+    <style>
+        /* CSS para Estilização Didática */
+        :root {
+            --cor-primaria: #007BFF; /* Azul */
+            --cor-secundaria: #6c757d; /* Cinza */
+            --cor-fundo: #f8f9fa;
+            --cor-cartao: #ffffff;
+            --cor-soma: #28a745; /* Verde */
+            --cor-caso-base: #dc3545; /* Vermelho */
+            --cor-chamada-nova: #ffc107; /* Amarelo */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--cor-fundo);
+            color: #343a40;
+            padding: 30px;
+        }
+
+        .header-content {
+            max-width: 900px;
+            margin: 0 auto 30px;
+        }
+
+        .container-main {
+            display: flex;
+            gap: 30px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .input-panel {
+            flex: 1;
+            background-color: var(--cor-cartao);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+        }
+
+        .visualization-panel {
+            flex: 2;
+        }
+
+        /* --- Estilização do Painel de Entrada/Controle --- */
+        h1 {
+            color: var(--cor-primaria);
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="number"] {
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            flex-grow: 1;
+        }
+
+        button {
+            padding: 10px 15px;
+            background-color: var(--cor-primaria);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #resultadoFinal {
+            font-size: 2.2em;
+            font-weight: bold;
+            color: var(--cor-soma);
+            margin-top: 15px;
+            padding: 10px;
+            text-align: center;
+            border: 1px dashed #ced4da;
+            border-radius: 5px;
+        }
+
+        /* --- Estilização da Explicação e Passo a Passo --- */
+
+        .explanation, .paso-a-paso {
+            background-color: var(--cor-cartao);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .explanation h2, .paso-a-paso h2 {
+            color: var(--cor-secundaria);
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        
+        /* Estilização específica do Passo a Passo (Console Log) */
+        #passos {
+            list-style-type: none;
+            padding: 15px;
+            background-color: #2b2b2b; /* Fundo de código escuro */
+            color: #f8f8f2;
+            border-radius: 5px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9em;
+        }
+        #passos li {
+            padding: 4px 0;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        .log-call { color: #a6e22e; } /* Verde Claro */
+        .log-left { color: #66d9ef; } /* Azul Ciano (F(n-1)) */
+        .log-right { color: #fd971f; } /* Laranja (F(n-2)) */
+        .log-base { color: var(--cor-caso-base); font-weight: bold; }
+        .log-return { color: #f92672; font-weight: bold; } /* Rosa */
+        .log-sum { color: var(--cor-soma); font-weight: bold; } /* Verde */
+    </style>
+</head>
+<body>
+
+    <div class="header-content">
+        <h1>🌳 Visualizador da Árvore de Recursão de Fibonacci</h1>
+    </div>
+
+    <div class="container-main">
+        
+        <div class="input-panel">
+            <h2>⚙️ Controle</h2>
+            <div class="input-group">
+                <input type="number" id="numeroFibonacci" placeholder="Digite N (Máx: 10)" min="0" max="10">
+                <button onclick="calcularFibonacci()">Visualizar F(N)</button>
+            </div>
+            
+            <h2>Resultado Final:</h2>
+            <div id="resultadoFinal">Aguardando N...</div>
+            
+            <hr style="margin-top:20px;">
+            
+            <h2>JavaScript da Função:</h2>
+            <pre style="background-color: #eee; padding: 10px; border-radius: 5px; overflow-x: auto;">
+const fibonacci = (num) => {
+    if (num <= 1) return num; // Caso Base
+    return fibonacci(num - 1) + fibonacci(num - 2);
+};
+            </pre>
+        </div>
+
+        <div class="visualization-panel">
+            <div class="paso-a-paso">
+                <h2>📈 Registro Sequencial da Execução (Console Log)</h2>
+                <ul id="passos">
+                    <li>Selecione um número e clique em "Visualizar F(N)" para começar.</li>
+                </ul>
+            </div>
+        </div>
+        </div>
+
+    <script>
+        let passosExecucao = [];
+
+        /**
+         * Função de Fibonacci recursiva com rastreamento didático.
+         * @param {number} n - O número para calcular F(n).
+         * @param {number} nivel - O nível de indentação (profundidade).
+         * @returns {number} O n-ésimo número de Fibonacci.
+         */
+        function fibonacci(n, nivel) {
+            // Usa 4 espaços para indentação
+            const indentacao = "    ".repeat(nivel);
+            
+            // 1. REGISTRO DE CHAMADA (Entrando na função)
+            // Note: Usamos n-1 e n-2 para evitar NaN se n=0 ou n=1
+            const termo1 = n > 0 ? n - 1 : 0;
+            const termo2 = n > 1 ? n - 2 : 0;
+
+            passosExecucao.push(`${indentacao}➡️ <span class="log-call">CHAMADA F(${n})</span>: Precisa de <span class="log-left">F(${termo1})</span> + <span class="log-right">F(${termo2})</span>.`);
+
+            // 2. CASO BASE (Ponto de parada)
+            if (n <= 1) {
+                const resultado = n;
+                passosExecucao.push(`${indentacao}    <span class="log-return log-base">RETORNO F(${n})</span>: Caso Base. Valor: ${resultado}.`);
+                return resultado;
+            }
+
+            // 3. PASSO RECURSIVO (Resolve a esquerda primeiro!)
+            
+            // Calcula F(n-1) (Descida)
+            const res_n_menos_1 = fibonacci(n - 1, nivel + 1);
+
+            // Calcula F(n-2) (Volta, se necessário)
+            const res_n_menos_2 = fibonacci(n - 2, nivel + 1);
+
+            // 4. SOMA E RETORNO
+            const resultado = res_n_menos_1 + res_n_menos_2;
+            
+            passosExecucao.push(`${indentacao}✅ <span class="log-sum">SOMA F(${n})</span>: ${res_n_menos_1} (de F(${n-1})) + ${res_n_menos_2} (de F(${n-2})) = <span class="log-return">${resultado}</span>.`);
+
+            return resultado;
+        }
+
+        /**
+         * Função principal chamada pelo botão.
+         */
+        function calcularFibonacci() {
+            const inputElement = document.getElementById('numeroFibonacci');
+            const n = parseInt(inputElement.value);
+            const resultadoFinalElement = document.getElementById('resultadoFinal');
+            const passosElement = document.getElementById('passos');
+
+            if (isNaN(n) || n < 0 || n > 10) {
+                alert("Por favor, digite um número inteiro entre 0 e 10 para uma visualização clara.");
+                resultadoFinalElement.textContent = "Erro ou número inválido.";
+                passosElement.innerHTML = `<li><span class="log-base">ERRO:</span> Verifique o número digitado (0-10).</li>`;
+                return;
+            }
+
+            passosExecucao = [];
+            passosElement.innerHTML = '';
+            resultadoFinalElement.textContent = '...';
+
+            // Mensagem Inicial
+            passosExecucao.push(`--- INICIANDO CÁLCULO PARA F(${n}) ---`);
+            
+            // Inicia o cálculo
+            const resultado = fibonacci(n, 0);
+
+            // Exibe o resultado final
+            resultadoFinalElement.textContent = `F(${n}) = ${resultado}`;
+
+            // Exibe o passo a passo na UI
+            passosExecucao.forEach(passo => {
+                const li = document.createElement('li');
+                li.innerHTML = passo;
+                passosElement.appendChild(li);
+            });
+            
+            const liFinal = document.createElement('li');
+            liFinal.innerHTML = `<br>--- FIM DA EXECUÇÃO: RESULTADO FINAL É <span class="log-sum">${resultado}</span> ---`;
+            passosElement.appendChild(liFinal);
+            
+            // Rola para o final
+            passosElement.scrollTop = passosElement.scrollHeight;
+        }
+    </script>
+</body>
+</html>
